@@ -62,10 +62,6 @@ bool WiFiComm::connect() {
     m_isActiveStation = true;
     wl_status_t status = WiFi.begin(m_ssid, m_pass);
     WiFi.setAutoReconnect(true);
-
-    // WiFi.begin turns off the WiFi AP, so reenable it
-    if (m_isActiveAP)
-        connectAP();
     
     return (status == WL_CONNECTED);
 }
