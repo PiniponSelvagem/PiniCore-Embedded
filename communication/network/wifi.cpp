@@ -36,6 +36,9 @@ void WiFiComm::maintain() {
         return;
     }
 
+    // Disabling auto reconnect improves AP request response time
+    WiFi.setAutoReconnect(!(m_isActiveAP && WiFi.softAPgetStationNum() > 0));
+
     uint64_t currMillis = getMillis();
     if (m_connectionLostAt == 0) {
         m_connectionLost   = true;
