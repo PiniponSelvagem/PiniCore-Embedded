@@ -32,6 +32,15 @@ struct WiFiConfig {
     const char* pass;   ///< Password null terminated
 };
 
+/**
+ * @brief WiFi scan result data.
+ */
+struct WiFiScanResult {
+    char ssid[WIFI_SSID_SIZE_MAX];  ///< SSID null terminated
+    int32_t rssi;                   ///< Signal strength in dB
+    bool isSecure;                  ///< Indicates if the network is password protected
+};
+
 class WiFiComm : public INetwork {
     public:
         /**
@@ -92,7 +101,7 @@ class WiFiComm : public INetwork {
         uint8_t stationsConnectedAP();
 
         /**
-         * @brief   Turn on the WiFi device.
+         * @brief   Turn on the WiFi device and set it to station mode.
          */
         void enable() override;
 
@@ -138,7 +147,26 @@ class WiFiComm : public INetwork {
          */
         inline bool isConnectedAP() const { return m_isActiveAP; };
 
-        
+        /**
+         * @brief   Start scanning for available WiFi networks.
+         */
+        void startScan();
+
+        /**
+         * @brief   Check if the WiFi scan is complete.
+         * @return  'true' if the scan is complete, 'false' otherwise.
+         */
+        inline bool isScanComplete() const { return WiFi.scanComplete() >= 0; }
+
+        /**
+         * @brief   Get the result of the last scan.
+         * @param   results Pointer to an array of WiFiScanResult to store the scan results.
+         * @param   size    Maximum number of results to store in the 'results' array.
+         * @return  Number of scan results stored in the 'results' array.
+         */
+        size_t getScanResults(WiFiScanResult* results, size_t size);
+
+
     private:
         bool m_isActive = false;        // If true, 'connect' was called and should reconnect if lost connection
         WiFiClient m_client;

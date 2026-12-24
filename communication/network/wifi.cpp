@@ -86,7 +86,6 @@ bool WiFiComm::connectAP() {
 }
 
 void WiFiComm::disconnectAP() {
-    m_isActiveAP = false;
     WiFi.softAPdisconnect(false);
 }
 
@@ -95,13 +94,35 @@ uint8_t WiFiComm::stationsConnectedAP() {
 }
 
 void WiFiComm::enable() {
-    WiFi.begin();
+    WiFi.mode(WIFI_MODE_STA);
+    m_isActiveStation = true;
+    m_isActiveAP = false;
 }
 
 void WiFiComm::disable() {
     m_isActiveStation = false;
     m_isActiveAP = false;
     WiFi.disconnect(true);
+}
+
+void WiFiComm::startScan() {
+    WiFi.scanNetworks(true, false);
+}
+
+size_t WiFiComm::getScanResults(WiFiScanResult* results, size_t size) {
+    int n = WiFi.scanComplete();
+    if (n <= 0) {
+        return 0;
+    }
+
+    size_t count = (size_t)n < size ? (size_t)n : size;
+    for (size_t i = 0; i < count; ++i) {
+        snprintf(results[i].ssid, WIFI_SSID_SIZE_MAX, "%s", WiFi.SSID(i).c_str());
+        results[i].rssi = WiFi.RSSI(i);
+        results[i].isSecure = (WiFi.encryptionType(i) != WIFI_AUTH_OPEN);
+    }
+    WiFi.scanDelete();
+    return count;
 }
 
 } // pinicore
