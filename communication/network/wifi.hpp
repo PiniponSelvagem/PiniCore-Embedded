@@ -136,6 +136,12 @@ class WiFiComm : public INetwork {
         inline int getSignalStrength() const override { return WiFi.RSSI(); }
 
         /**
+         * @brief   Get secure status of the current connected network.
+         * @return  'true' if is secure, 'false' otherwise.
+         */
+        inline bool isSecure() { return m_pass[0]!=0; }
+
+        /**
          * @brief   Get connection state.
          * @return  'true' if connected 'false' otherwise.
          */
