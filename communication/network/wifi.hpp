@@ -21,8 +21,8 @@
 
 namespace pinicore {
 
-#define WIFI_SSID_SIZE_MAX 32
-#define WIFI_PASS_SIZE_MAX 64
+#define WIFI_SSID_SIZE_MAX (32+1) // 32 +1 termination character
+#define WIFI_PASS_SIZE_MAX (64+1) // 64 +1 termination character
 
 /**
  * @brief WiFi configuration data.
@@ -37,8 +37,8 @@ struct WiFiConfig {
  */
 struct WiFiScanResult {
     char ssid[WIFI_SSID_SIZE_MAX];  ///< SSID null terminated
-    int32_t rssi;                   ///< Signal strength in dB
     bool isSecure;                  ///< Indicates if the network is password protected
+    int32_t rssi;                   ///< Signal strength in dB
 };
 
 class WiFiComm : public INetwork {
