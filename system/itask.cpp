@@ -91,6 +91,7 @@ void ITask::taskLoop() {
             logTaskStats(PINICORE_TAG_TASK, getTaskName());
         }
 #endif
+        delay(1); // taskYIELD();
     }
     deinit();
 }
