@@ -36,9 +36,6 @@ void WiFiComm::maintain() {
         return;
     }
 
-    // Disabling auto reconnect improves AP request response time
-    WiFi.setAutoReconnect(!(m_isActiveAP && WiFi.softAPgetStationNum() > 0));
-
     uint64_t currMillis = getMillis();
     if (m_connectionLostAt == 0) {
         m_connectionLost   = true;
@@ -48,6 +45,7 @@ void WiFiComm::maintain() {
 
     if (currMillis - m_connectionLostAt >= WIFI_AUTORECONNECT_TIMEOUT_MS) {
         LOG_W(PINICORE_TAG_WIFI, "Connection lost");
+        WiFi.setAutoReconnect(!(m_isActiveAP && WiFi.softAPgetStationNum() > 0)); // Disabling auto reconnect improves AP request response time
         connect();
         m_connectionLost = false;
         m_connectionLostAt = 0;
@@ -64,7 +62,6 @@ bool WiFiComm::connect() {
     
     m_isActiveStation = true;
     wl_status_t status = WiFi.begin(m_ssid, m_pass);
-    WiFi.setAutoReconnect(true);
     
     return (status == WL_CONNECTED);
 }

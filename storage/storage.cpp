@@ -27,7 +27,7 @@ bool Storage::init(const char* storageId, const size_t size, const bool formatOn
     }
 
     // Check system files, if ID mismatch then format it
-    if (!checkSystemFiles(storageId, size)) {
+    if (formatOnMismatch && !checkSystemFiles(storageId, size)) {
         LOG_I(PINICORE_TAG_STORAGE, "Storage ID mismatch, formating...");
         bool isMounted = format(storageId, size);
         if (!isMounted) {
@@ -108,9 +108,11 @@ bool Storage::mount() {
 }
 
 bool Storage::createSystemFiles(const char* storageId, const size_t size) {
-    size_t _size = (size<=STORAGE_IDENTIFICATION_MAX_BYTES) ? size : STORAGE_IDENTIFICATION_MAX_BYTES;
-    char _storageId[STORAGE_IDENTIFICATION_MAX_BYTES];
-    strncpy(_storageId, storageId, _size);
+    size_t maxLen = (size < STORAGE_IDENTIFICATION_MAX_BYTES) ? size : (STORAGE_IDENTIFICATION_MAX_BYTES-1);
+    size_t actualLen = strnlen(storageId, maxLen);
+
+    char _storageId[STORAGE_IDENTIFICATION_MAX_BYTES] = {0};
+    memcpy(_storageId, storageId, actualLen);
 
     mkdir(STORAGE_DIR_SYSTEM);
     File file = open(STORAGE_FILE_IDENTIFICATION, FILE_WRITE, true);
@@ -118,7 +120,7 @@ bool Storage::createSystemFiles(const char* storageId, const size_t size) {
         LOG_E(PINICORE_TAG_STORAGE, "Failed to create version file");
         return false;
     }
-    file.print(_storageId);
+    file.write((const uint8_t*)_storageId, actualLen);
     file.close();
 
     LOG_I(PINICORE_TAG_STORAGE, "Added: '%s' -> '%s'", STORAGE_FILE_IDENTIFICATION, _storageId);
@@ -126,7 +128,7 @@ bool Storage::createSystemFiles(const char* storageId, const size_t size) {
 }
 
 bool Storage::checkSystemFiles(const char* storageId, const size_t size) {
-    char filesystemId[STORAGE_IDENTIFICATION_MAX_BYTES];
+    char filesystemId[STORAGE_IDENTIFICATION_MAX_BYTES] = {0};
     /**
      * This LittleFS.open can show this message:
      * [  5184][E][vfs_api.cpp:105] open(): /littlefs/system/id.sys does not exist, no permits for creation
@@ -135,12 +137,20 @@ bool Storage::checkSystemFiles(const char* storageId, const size_t size) {
      * The way the API should work, in my idea, is return TRUE or FALSE and shut the fuck up and let user handle the situation.
      */
     File file = LittleFS.open(STORAGE_FILE_IDENTIFICATION, FILE_READ);
-    if (file) {
-        file.readBytes(filesystemId, sizeof(filesystemId));
-        file.close();
-        return strncmp(filesystemId, storageId, size);
+    if (!file) {
+        return false;
     }
-    return false;
+
+    size_t bytesRead = file.readBytes(filesystemId, STORAGE_IDENTIFICATION_MAX_BYTES-1);
+    file.close();
+
+    size_t maxLen = (size < STORAGE_IDENTIFICATION_MAX_BYTES) ? size : (STORAGE_IDENTIFICATION_MAX_BYTES-1);
+    size_t expectedLen = strnlen(storageId, maxLen);
+    if (bytesRead != expectedLen) {
+        return false;
+    }
+    
+    return memcmp(filesystemId, storageId, expectedLen) == 0;
 }
 
 void Storage::dumpTree(const char* path, uint8_t levels, String indent) {
