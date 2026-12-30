@@ -162,7 +162,7 @@ class WiFiComm : public INetwork {
          * @brief   Check if the WiFi scan is complete.
          * @return  'true' if the scan is complete, 'false' otherwise.
          */
-        inline bool isScanComplete() const { return WiFi.scanComplete() >= 0; }
+        inline bool isScanComplete() const { return WiFi.scanComplete() != WIFI_SCAN_RUNNING; }
 
         /**
          * @brief   Get the result of the last scan.

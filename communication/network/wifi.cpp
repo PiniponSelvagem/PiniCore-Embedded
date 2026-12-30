@@ -45,7 +45,6 @@ void WiFiComm::maintain() {
 
     if (currMillis - m_connectionLostAt >= WIFI_AUTORECONNECT_TIMEOUT_MS) {
         LOG_W(PINICORE_TAG_WIFI, "Connection lost");
-        WiFi.setAutoReconnect(!(m_isActiveAP && WiFi.softAPgetStationNum() > 0)); // Disabling auto reconnect improves AP request response time
         connect();
         m_connectionLost = false;
         m_connectionLostAt = 0;
@@ -62,6 +61,7 @@ bool WiFiComm::connect() {
     
     m_isActiveStation = true;
     wl_status_t status = WiFi.begin(m_ssid, m_pass);
+    WiFi.setAutoReconnect(false);   // Do our own auto reconnect, since arduino one conflicts with AP mode
     
     return (status == WL_CONNECTED);
 }
@@ -108,7 +108,12 @@ void WiFiComm::startScan() {
 
 size_t WiFiComm::getScanResults(WiFiScanResult* results, size_t size) {
     int n = WiFi.scanComplete();
-    if (n <= 0) {
+    if (n == WIFI_SCAN_RUNNING) {
+        return 0;
+    }
+    if (n == WIFI_SCAN_FAILED) {
+        LOG_W(PINICORE_TAG_WIFI, "Wi-Fi scan failed");
+        WiFi.scanDelete();
         return 0;
     }
 
