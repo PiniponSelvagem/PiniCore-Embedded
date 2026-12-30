@@ -120,7 +120,6 @@ size_t WiFiComm::getScanResults(WiFiScanResult* results, size_t size) {
         return 0;
     }
     if (n == WIFI_SCAN_FAILED) {
-        LOG_D(PINICORE_TAG_WIFI, "Wi-Fi scan failed");
         WiFi.scanDelete();
         return 0;
     }
