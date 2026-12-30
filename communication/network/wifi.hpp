@@ -41,6 +41,15 @@ struct WiFiScanResult {
     int32_t rssi;                   ///< Signal strength in dB
 };
 
+/**
+ * @brief Wi-Fi scan status.
+ */
+enum EWifiScanStatus : uint8_t {
+    WIFI_SS_FAILED   = 0,
+    WIFI_SS_COMPLETE = 1,
+    WIFI_SS_RUNNING  = 2
+};
+
 class WiFiComm : public INetwork {
     public:
         /**
@@ -159,10 +168,10 @@ class WiFiComm : public INetwork {
         void startScan();
 
         /**
-         * @brief   Check if the WiFi scan is complete.
-         * @return  'true' if the scan is complete, 'false' otherwise.
+         * @brief   Get the current WiFi scan status.
+         * @return  The scan status.
          */
-        inline bool isScanComplete() const { return WiFi.scanComplete() != WIFI_SCAN_RUNNING; }
+        EWifiScanStatus scanStatus();
 
         /**
          * @brief   Get the result of the last scan.

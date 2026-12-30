@@ -106,13 +106,21 @@ void WiFiComm::startScan() {
     WiFi.scanNetworks(true, false);
 }
 
+EWifiScanStatus WiFiComm::scanStatus() {
+    switch (WiFi.scanComplete()) {
+        case WIFI_SCAN_FAILED:  return WIFI_SS_FAILED;
+        case WIFI_SCAN_RUNNING: return WIFI_SS_RUNNING;
+    }
+    return WIFI_SS_COMPLETE;
+}
+
 size_t WiFiComm::getScanResults(WiFiScanResult* results, size_t size) {
     int n = WiFi.scanComplete();
     if (n == WIFI_SCAN_RUNNING) {
         return 0;
     }
     if (n == WIFI_SCAN_FAILED) {
-        LOG_W(PINICORE_TAG_WIFI, "Wi-Fi scan failed");
+        LOG_D(PINICORE_TAG_WIFI, "Wi-Fi scan failed");
         WiFi.scanDelete();
         return 0;
     }
